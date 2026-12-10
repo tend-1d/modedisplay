@@ -7,8 +7,8 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/app-180.png">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>Transaction</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Transaction Demo Studio</title>
+    <link rel="stylesheet" href="style.css?v=30">
   </head>
 
   <body>
@@ -29,7 +29,7 @@
         <div class="home-greeting"><span id="greetingPeriod"></span><strong><span id="greetingName">there</span> 👋</strong></div>
         <div class="home-tools">
           <button class="round-tool" type="button" data-demo-action="notifications" aria-label="Notifications"><img src="assets/quick-notifications.png" alt=""></button>
-          <button class="round-tool" type="button" data-demo-action="search" aria-label="Search"><img src="assets/quick-search.png" alt=""></button>
+          <button class="round-tool" id="openMessagesButton" type="button" aria-label="Open messages"><img src="assets/quick-search.png" alt=""></button>
         </div>
       </header>
 
@@ -79,6 +79,69 @@
         </button>
       </section>
     </main>
+
+    <main id="messagesScreen" class="messages-screen" hidden>
+      <header id="messagesHeader" class="messages-header">
+        <div class="messages-topbar">
+          <img class="messages-topbar-image" src="assets/messages-topbar.jpeg" alt="Google Messages top bar">
+          <button class="messages-back-overlay" id="messagesBackButton" type="button" aria-label="Back to home" title="Back to home"></button>
+          <button class="messages-settings-button" id="messagesSettingsButton" type="button" aria-label="Open demo message settings" title="Settings"></button>
+        </div>
+      </header>
+      <section id="messagesSettings" class="messages-settings" aria-labelledby="messagesSettingsHeading" hidden>
+        <h2 id="messagesSettingsHeading">Demo message settings</h2>
+        <label class="messages-toggle-row" for="automaticDemoSms">
+          <span><strong>Save demo messages automatically</strong><small>Save a local message when each transaction is completed.</small></span>
+          <input id="automaticDemoSms" type="checkbox">
+        </label>
+        <label class="demo-sender-label" for="demoSenderName">Demo Sender Name</label>
+        <input id="demoSenderName" class="demo-sender-input" type="text" maxlength="32" autocomplete="off" value="BORASOFT DEMO">
+        <p class="messages-safety-note">Use a fictional sender name. Messages are generated from the preview and stored only on this device; no payment or SMS is sent.</p>
+        <button id="enableDemoNotifications" class="messages-notification-button" type="button">Enable demo notifications</button>
+        <p id="messagesStatus" class="messages-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="messages-inbox" aria-label="Private local demo inbox">
+        <div id="messagesInboxPage" class="messages-inbox-page">
+          <div id="conversationList" class="conversation-list"></div>
+        </div>
+        <section id="conversationView" class="conversation-view" hidden>
+          <div class="conversation-header">
+            <button id="conversationBackButton" type="button" aria-label="Back to conversations">‹</button>
+            <span id="conversationAvatar" class="conversation-avatar" aria-hidden="true">BD</span>
+            <div><strong id="conversationSender"></strong><small id="conversationTypeLabel">Private local demo conversation</small></div>
+          </div>
+          <div id="messageHistory" class="message-history"></div>
+          <p class="conversation-safety-note">Local demo messages only. No SMS was sent or received.</p>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="messageDetailsDialog" class="message-details-dialog">
+      <form method="dialog">
+        <div class="message-details-heading"><h2>Message details</h2><button class="message-details-close" aria-label="Close details">×</button></div>
+        <div id="messageDetailsContent"></div>
+        <div class="message-details-actions">
+          <button id="editMessageButton" type="button">Edit local message</button>
+          <button id="copyMessageButton" type="button">Copy</button>
+          <button id="deleteMessageButton" type="button">Delete message</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="editMessageDialog" class="message-details-dialog" aria-labelledby="editMessageHeading">
+      <form id="editMessageForm">
+        <div class="message-details-heading"><h2 id="editMessageHeading">Edit local demo message</h2></div>
+        <p class="edit-message-notice">This edits only this device's demo inbox. The LOCAL DEMO label is kept.</p>
+        <label class="edit-message-label" for="editMessageBody">Message text</label>
+        <textarea id="editMessageBody" maxlength="3000" rows="8" required></textarea>
+        <p id="editMessageStatus" class="messages-status" role="status" aria-live="polite"></p>
+        <div class="message-details-actions">
+          <button id="cancelEditMessageButton" type="button">Cancel</button>
+          <button id="saveEditMessageButton" type="submit">Save local edit</button>
+        </div>
+      </form>
+    </dialog>
 
     <main id="sendScreen" class="entry-screen" hidden>
       <header class="page-header">
@@ -188,7 +251,7 @@
     <main id="preview" hidden>
       <div class="preview-nav">
         <button id="backBtn" class="icon-button mpesa-button" aria-label="Back to transaction form">
-          <img class="mpesa-mark" src="assets/mpesa logo.jpeg" alt="">
+          <img id="mpesaLogo" class="mpesa-mark" src="assets/mpesa logo.jpeg" alt="">
         </button>
         <div id="confirmationBubble" class="confirmation-bubble" aria-live="polite" hidden>
           <span class="confirmation-sender">M-PESA</span>
@@ -253,6 +316,8 @@
       <button id="doneBtn" class="done">Done</button>
     </main>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=20"></script>
+    <script src="native-plugins.js?v=20"></script>
+    <script src="messages.js?v=23"></script>
   </body>
 </html>

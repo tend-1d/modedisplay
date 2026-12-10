@@ -1,27 +1,42 @@
 # Transaction Demo Studio
 
-A standalone mobile-first transaction simulation website with a home screen, Send Money screen, and Lipa na M-PESA screen. Pochi la Biashara is available from both Send Money and Lipa na M-PESA.
+A mobile-first transaction simulation website with Send Money, Buy Goods, Pay Bill, and Pochi la Biashara flows. Transaction previews are simulations only; no payment is sent or verified.
 
 ## Run locally
 
-Open `index.html` in Chrome or another modern browser for a normal browser session. No dependencies or internet connection are needed.
+Open `index.html` in a browser for the transaction preview. For the offline app shell, service-worker caching, and browser notifications, use HTTPS or run `python -m http.server 8000` and visit `http://localhost:8000`.
 
-For a local server, run `python -m http.server 8000` from this directory and visit `http://localhost:8000`.
+The Messages shortcut opens a local demo inbox. On first launch, it adds sample conversations to this device's IndexedDB; they remain there across page reloads. Sample text updates from the app templates are synchronized on reload unless that message was manually edited in the inbox. Some sample sender labels resemble familiar services, but every sample is explicitly marked as local demo content and does not come from or contact those services. **Save demo messages automatically** is on by default. When a transaction is completed, its confirmation-popup text is stored in the conversation for the fictional sender name configured in Messages settings. Each message is visibly labelled as a demo; it is not SMS, does not touch the phone's SMS inbox, and is never transmitted. You can turn off automatic transaction-message saving, or edit and delete local demo records from the in-app inbox. Settings use browser storage.
 
-To hide Chrome's browser controls, serve this page from `localhost` or HTTPS, install it using Chrome's **Install app** or **Add to Home screen** option, then launch it from the installed app icon. Opening `index.html` directly does not support standalone mode.
+Enable notifications from the Messages settings. Browsers and Android require explicit notification permission. In a regular browser, notifications need HTTPS or localhost; when packaged for Android, the Capacitor Local Notifications plugin creates native notifications in its own demo channel. Tapping a notification opens its local conversation.
 
-## Deploy
+## Deploy to Vercel
 
-Upload `index.html`, `style.css`, `script.js`, `manifest.webmanifest`, and the `assets/` directory to any static hosting service (e.g. GitHub Pages, Netlify, or Vercel).
+Keep the static site files and `assets/` directory at the deployed site root. The site remains static and requires no server, account, gateway, or network access for generating local demo messages. The first page load must install the service worker before offline use is available.
 
-## Behavior
+## Android app
 
-- Supports Send Money, Send Money to Pochi, Buy Goods, Paybill, and Lipa na M-PESA to Pochi. Each flow asks for the recipient or business name and displays it on the receipt and confirmation message.
-- Generates a transaction preview with the current Africa/Nairobi time, a demo reference, and a simulated confirmation message.
-- Supports sharing demo details, copying the demo reference, and downloading a text demo receipt.
-- This is a simulation only: no money is moved, no payment is verified, and displayed balances are placeholders.
-- Other visible shortcuts explain when an action is not supported in this demo.
+Install Node.js, Android Studio, a supported JDK, and the Android SDK. From the project root:
 
-## Notes
+```powershell
+npm install
+npm run android:sync
+```
 
-The design is visually inspired by the supplied screenshots but is not an official M-PESA application. Roboto is bundled locally for consistent typography and works offline; its SIL Open Font License is included at `assets/OFL.txt`. CSS icons and emoji can vary slightly across devices.
+The Android project is included. For later source changes, run `npm run android:sync`. Open it with `npm run android:open`, or build a debug APK on Windows:
+
+```powershell
+Set-Location android
+.\gradlew.bat assembleDebug
+```
+
+The APK is written to `android\app\build\outputs\apk\debug\app-debug.apk`. Install it on a test device, grant notification permission from Messages settings, enable automatic demo messages, and complete each of the four supported demo transaction flows. Confirm each local inbox message reflects its preview, tap its local notification to open the matching conversation, repeat Done to check duplicate prevention, then force-stop/restart and verify the inbox and settings persist. After the app shell is available, message generation and storage also work offline; no SIM or SMS permission is needed.
+
+## Existing features
+
+- Send Money, Buy Goods / Till, Pay Bill, and Pochi la Biashara transaction previews with Africa/Nairobi date and time.
+- Demo reference copying, sharing, and text receipt download.
+- Searchable message conversations with grouped timestamps, read/unread state, message details, edit/copy/delete actions for local demo records, sender settings, and light/dark message themes.
+- Other shortcuts explain when actions are not supported in the simulation.
+
+The design is not an official M-PESA application. Configured transaction sender names must be fictional; real financial, telecom, and messaging organization names are rejected. Preloaded sender labels are display-only local samples, not authentic messages or service notifications. Roboto is bundled locally under its SIL Open Font License at `assets/OFL.txt`.

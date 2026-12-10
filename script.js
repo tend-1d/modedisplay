@@ -12,6 +12,7 @@ let last = null;
 let sendMode = 'mobile';
 let lipaMode = 'goods';
 let formScreen = 'sendScreen';
+let mpesaLogoTimer = null;
 
 const money = amount => 'Ksh ' + Number(amount).toLocaleString('en-KE', {
   minimumFractionDigits: 2,
@@ -34,7 +35,7 @@ const sendMoneyFeeBands = [
 ];
 
 function calculateTransactionFee(transactionType, amount) {
-  if (transactionType === 'paybill') return null;
+  if (transactionType === 'paybill') return 0;
   if (transactionType === 'till') return 0;
   if (transactionType !== 'send' && transactionType !== 'pochi') {
     throw new RangeError(`Unsupported transaction type: ${transactionType}`);
@@ -48,9 +49,11 @@ function calculateTransactionFee(transactionType, amount) {
   return feeBand.fee;
 }
 
-const transactionFeeText = transaction => transaction.fee === null
-  ? 'Varies by biller'
-  : money(transaction.fee);
+const transactionFeeText = transaction => transaction.type === 'paybill'
+  ? money(0)
+  : transaction.fee === null
+    ? 'Varies by biller'
+    : money(transaction.fee);
 
 const dateFormat = date => {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -86,12 +89,21 @@ const confirmationDateFormat = date => {
 };
 
 function showScreen(screenId) {
-  ['dashboard', 'sendScreen', 'lipaScreen', 'preview'].forEach(id => {
+  clearTimeout(mpesaLogoTimer);
+  ['dashboard', 'sendScreen', 'lipaScreen', 'preview', 'messagesScreen'].forEach(id => {
     $(id).hidden = id !== screenId;
   });
   $('confirmationBubble').hidden = screenId !== 'preview';
+  if (screenId === 'preview') {
+    $('mpesaLogo').hidden = false;
+    mpesaLogoTimer = setTimeout(() => {
+      $('mpesaLogo').hidden = true;
+    }, 7000);
+  }
   window.scrollTo(0, 0);
 }
+
+window.showTransactionDemoScreen = showScreen;
 
 function updateContinue(formId, buttonId) {
   $(buttonId).disabled = !$(formId).checkValidity();
@@ -204,7 +216,8 @@ function submitTransaction(formId, source) {
 
   $('dateOut').textContent = dateFormat(now);
   const action = type === 'send' || type === 'pochi' ? 'sent to' : 'paid to';
-  $('confirmationMessage').textContent = `${last.reference} Confirmed. Ksh${last.amount.toFixed(2)} ${action} ${last.recipient.toUpperCase()} on ${confirmationDateFormat(now)}. New M-PESA balance is Ksh0.00. Transaction cost, ${transactionFeeText(last)}. Amount you can transact within the day is 499,600.00.`;
+  last.confirmationMessage = `${last.reference} Confirmed. Ksh${last.amount.toFixed(2)} ${action} ${last.recipient.toUpperCase()} on ${confirmationDateFormat(now)}. New M-PESA balance is Ksh0.00. Transaction cost, ${transactionFeeText(last)}. Amount you can transact within the day is 499,600.00.`;
+  $('confirmationMessage').textContent = last.confirmationMessage;
   $('amountOut').textContent = money(last.amount);
   $('feeOut').textContent = transactionFeeText(last);
   $('referenceOut').textContent = last.reference;
@@ -279,12 +292,20 @@ $('lipaForm').addEventListener('submit', event => {
 });
 
 $('backBtn').addEventListener('click', () => showScreen(formScreen));
-$('doneBtn').addEventListener('click', () => showScreen('dashboard'));
+$('doneBtn').addEventListener('click', () => {
+  const completedTransaction = last ? { ...last } : null;
+  showScreen('dashboard');
+  if (completedTransaction) {
+    window.dispatchEvent(new CustomEvent('transactiondemo:done', {
+      detail: completedTransaction
+    }));
+  }
+});
 
 $('balanceToggle').addEventListener('click', () => {
   const isRevealed = $('balanceToggle').getAttribute('aria-pressed') !== 'true';
   const label = isRevealed ? 'Hide M-PESA balance' : 'Show M-PESA balance';
-  $('balanceValue').textContent = isRevealed ? 'Ksh 193.03' : 'Ksh *****';
+  $('balanceValue').textContent = isRevealed ? 'Ksh 153.00' : 'Ksh *****';
   $('balanceValue').closest('.mpesa-balance').classList.toggle('balance-revealed', isRevealed);
   if (isRevealed) {
     $('availableFuliza').removeAttribute('hidden');

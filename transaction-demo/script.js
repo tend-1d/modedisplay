@@ -12,6 +12,7 @@ let last = null;
 let sendMode = 'mobile';
 let lipaMode = 'goods';
 let formScreen = 'sendScreen';
+let mpesaLogoTimer = null;
 
 const money = amount => 'Ksh ' + Number(amount).toLocaleString('en-KE', {
   minimumFractionDigits: 2,
@@ -34,7 +35,7 @@ const sendMoneyFeeBands = [
 ];
 
 function calculateTransactionFee(transactionType, amount) {
-  if (transactionType === 'paybill') return null;
+  if (transactionType === 'paybill') return 0;
   if (transactionType === 'till') return 0;
   if (transactionType !== 'send' && transactionType !== 'pochi') {
     throw new RangeError(`Unsupported transaction type: ${transactionType}`);
@@ -86,10 +87,17 @@ const confirmationDateFormat = date => {
 };
 
 function showScreen(screenId) {
+  clearTimeout(mpesaLogoTimer);
   ['dashboard', 'sendScreen', 'lipaScreen', 'preview'].forEach(id => {
     $(id).hidden = id !== screenId;
   });
   $('confirmationBubble').hidden = screenId !== 'preview';
+  if (screenId === 'preview') {
+    $('mpesaLogo').hidden = false;
+    mpesaLogoTimer = setTimeout(() => {
+      $('mpesaLogo').hidden = true;
+    }, 7000);
+  }
   window.scrollTo(0, 0);
 }
 

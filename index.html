@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/app-180.png">
     <meta name="mobile-web-app-capable" content="yes">
     <title>Transaction Demo Studio</title>
-    <link rel="stylesheet" href="style.css?v=30">
+    <link rel="stylesheet" href="style.css?v=31">
   </head>
 
   <body>
@@ -103,16 +103,17 @@
 
       <section class="messages-inbox" aria-label="Private local demo inbox">
         <div id="messagesInboxPage" class="messages-inbox-page">
+          <p id="conversationListStatus" class="messages-status" role="status" aria-live="polite"></p>
           <div id="conversationList" class="conversation-list"></div>
         </div>
         <section id="conversationView" class="conversation-view" hidden>
           <div class="conversation-header">
             <button id="conversationBackButton" type="button" aria-label="Back to conversations">‹</button>
             <span id="conversationAvatar" class="conversation-avatar" aria-hidden="true">BD</span>
-            <div><strong id="conversationSender"></strong><small id="conversationTypeLabel">Private local demo conversation</small></div>
+            <div><strong id="conversationSender"></strong></div>
           </div>
           <div id="messageHistory" class="message-history"></div>
-          <p class="conversation-safety-note">Local demo messages only. No SMS was sent or received.</p>
+          <p class="conversation-safety-note">The sender can't accept replies. Contact them directly.</p>
         </section>
       </section>
     </main>
@@ -318,6 +319,6 @@
 
     <script src="script.js?v=20"></script>
     <script src="native-plugins.js?v=20"></script>
-    <script src="messages.js?v=23"></script>
+    <script src="messages.js?v=25"></script>
   </body>
 </html>

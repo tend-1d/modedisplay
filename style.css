@@ -2429,6 +2429,8 @@ h2 {
   background: transparent;
   color: inherit;
   text-align: left;
+  touch-action: pan-y;
+  user-select: none;
 }
 
 .conversation-row:hover,

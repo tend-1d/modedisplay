@@ -8,6 +8,7 @@
   const sampleMessagePrefix = 'LOCAL DEMO — NOT A REAL PAYMENT OR SMS\n';
   const notificationChannelId = 'local-demo-messages';
   const messageGroupingWindowMs = 5 * 60 * 1000;
+  const conversationLongPressMs = 500;
   const defaultSettings = {
     automaticDemoSms: true,
     demoSenderName: 'BORASOFT DEMO'
@@ -188,6 +189,25 @@
     });
   }
 
+  async function deleteConversation(sender) {
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('messages', 'readwrite');
+      const request = transaction.objectStore('messages').index('sender')
+        .openCursor(IDBKeyRange.only(sender));
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        if (cursor.value.origin === 'LOCAL_DEMO') cursor.delete();
+        cursor.continue();
+      };
+      request.onerror = () => reject(request.error || new Error('Unable to delete the local conversation.'));
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error('Unable to delete the local conversation.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Unable to delete the local conversation.'));
+    });
+  }
+
   function loadSettings() {
     try {
       const saved = localStorage.getItem(settingsKey);
@@ -335,6 +355,8 @@
     const messages = await getAllMessages();
     const list = $('conversationList');
     list.replaceChildren();
+    $('conversationListStatus').textContent = '';
+    $('conversationListStatus').classList.remove('error');
     $('messagesInboxPage').hidden = Boolean(activeSender);
     $('conversationView').hidden = !activeSender;
     $('messagesHeader').hidden = Boolean(activeSender);
@@ -350,6 +372,8 @@
       const latest = conversation[0];
       const unreadCount = conversation.filter(message => message.unread).length;
       const button = createElement('button', 'conversation-row');
+      let longPressTimer;
+      let longPressHandled = false;
       button.type = 'button';
       button.classList.toggle('conversation-row-unread', unreadCount > 0);
       button.setAttribute('aria-label', `${sender}, ${conversation.length} demo messages`);
@@ -364,7 +388,37 @@
       );
       button.append(avatar, details);
       if (unreadCount) button.append(createElement('span', 'conversation-unread', String(unreadCount)));
-      button.addEventListener('click', () => openConversation(sender));
+      button.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        longPressHandled = false;
+        longPressTimer = window.setTimeout(() => {
+          longPressHandled = true;
+          if (!window.confirm(`Delete all local demo messages from ${sender}?`)) return;
+          deleteConversation(sender).then(async () => {
+            await refreshInbox();
+            $('conversationListStatus').textContent = `Conversation with ${sender} deleted.`;
+          }).catch(error => {
+            console.error('Unable to delete the local demo conversation.', error);
+            $('conversationListStatus').textContent = 'Unable to delete this local conversation. Try again.';
+            $('conversationListStatus').classList.add('error');
+          });
+        }, conversationLongPressMs);
+      });
+      const cancelLongPress = () => {
+        window.clearTimeout(longPressTimer);
+      };
+      button.addEventListener('pointerup', cancelLongPress);
+      button.addEventListener('pointerleave', cancelLongPress);
+      button.addEventListener('pointercancel', cancelLongPress);
+      button.addEventListener('contextmenu', event => event.preventDefault());
+      button.addEventListener('click', () => {
+        cancelLongPress();
+        if (longPressHandled) {
+          longPressHandled = false;
+          return;
+        }
+        openConversation(sender);
+      });
       list.append(button);
     });
 
@@ -380,9 +434,11 @@
       message.unread = false;
       return updateMessage(message);
     }));
-    $('conversationSender').textContent = sender;
+    const senderLabel = $('conversationSender');
+    if (senderLabel) senderLabel.textContent = sender;
     configureSenderAvatar($('conversationAvatar'), sender);
-    $('conversationTypeLabel').textContent = 'Private local demo conversation';
+    const conversationTypeLabel = $('conversationTypeLabel');
+    if (conversationTypeLabel) conversationTypeLabel.textContent = 'Private local demo conversation';
     $('messagesSettings').hidden = true;
     $('messagesInboxPage').hidden = true;
     $('conversationView').hidden = false;
@@ -411,10 +467,10 @@
       const hasDisclaimer = disclaimer.startsWith('LOCAL DEMO') || disclaimer.startsWith('DEMO');
       bubble.append(
         createElement('strong', 'message-test-label',
-          'PRIVATE LOCAL INCOMING DEMO'),
+          ''),
         createElement('p', 'demo-message-body', hasDisclaimer ? bodyLines.join('\n') : message.body)
       );
-      const detailsButton = createElement('button', 'message-details-button', 'Message details');
+      const detailsButton = createElement('button', 'message-details-button', '');
       detailsButton.type = 'button';
       detailsButton.addEventListener('click', () => showMessageDetails(message));
       bubble.append(detailsButton);

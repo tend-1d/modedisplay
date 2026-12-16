@@ -2647,12 +2647,13 @@ h2 {
   align-content: start;
   flex: 1;
   gap: 13px;
+  margin: 0 -15px;
   padding: 18px 8px;
 }
 
 .message-group {
   display: grid;
-  width: min(92%, 520px);
+  width: 100%;
   justify-items: start;
   gap: 4px;
 }
@@ -2665,7 +2666,7 @@ h2 {
 }
 
 .demo-message-bubble {
-  width: 100%;
+  width: min(71%, 520px);
   padding: 13px 15px;
   border: 1px solid #303136;
   border-radius: 8px 22px 22px 22px;
@@ -2677,8 +2678,19 @@ h2 {
   justify-self: start;
 }
 
-.message-group .demo-message-bubble + .demo-message-bubble {
+.message-group .demo-message-row + .demo-message-row .demo-message-bubble {
   border-top-left-radius: 6px;
+}
+
+.demo-message-row {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.demo-message-attachment {
+  position: relative;
 }
 
 .message-test-label {
@@ -2693,17 +2705,62 @@ h2 {
 .demo-message-body {
   margin: 0 0 10px;
   overflow-wrap: anywhere;
-  font-size: 17px;
-  line-height: 1.45;
+  font-size: clamp(17px, 4vw, 22px);
+  line-height: 1.5;
   white-space: pre-line;
+}
+
+.demo-message-highlight {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.demo-message-date-time {
+  white-space: nowrap;
 }
 
 .demo-message-image {
   display: block;
-  width: calc(100% + 30px);
+  width: calc(100% + 32px);
   height: auto;
-  margin: 0 -15px -23px;
+  margin: 0 -16px -23px;
   border-radius: 0 0 21px 21px;
+}
+
+.message-forward-button {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 1.5px solid #aeb2bc;
+  border-radius: 50%;
+  background: #1b1d21;
+  color: #eef0f6;
+  cursor: pointer;
+}
+
+.demo-message-attachment > .message-forward-button {
+  position: absolute;
+  top: -5px;
+  left: calc(100% + 27px);
+}
+
+.message-forward-button:focus-visible {
+  outline: 2px solid #a9ccff;
+  outline-offset: 2px;
+}
+
+.message-forward-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
 .demo-message-time {

@@ -520,30 +520,114 @@
         history.append(group);
       }
 
+      const messageRow = createElement('div', 'demo-message-row');
       const bubble = createElement('article', 'demo-message-bubble demo-message-incoming');
       bubble.dataset.messageId = message.id;
+      messageRow.append(bubble);
       const [disclaimer, ...bodyLines] = message.body.split('\n');
       const hasDisclaimer = disclaimer.startsWith('LOCAL DEMO') || disclaimer.startsWith('DEMO');
+      const body = createElement('p', 'demo-message-body');
+      appendMessageBodyHighlights(body, hasDisclaimer ? bodyLines.join('\n') : message.body);
       bubble.append(
         createElement('strong', 'message-test-label',
           ''),
-        createElement('p', 'demo-message-body', hasDisclaimer ? bodyLines.join('\n') : message.body)
+        body
       );
       if (message.transactionType || /m[\s-]?pesa|safaricom/i.test(message.sender)) {
+        const attachment = createElement('div', 'demo-message-attachment');
         const logo = createElement('img', 'demo-message-image');
         logo.src = 'assets/safaricom-mpesa-logo.jpeg';
         logo.alt = 'Safaricom M-PESA logo';
-        bubble.append(logo);
+        attachment.append(logo, createForwardButton(message));
+        bubble.append(attachment);
+      } else {
+        messageRow.append(createForwardButton(message));
       }
       const detailsButton = createElement('button', 'message-details-button', '');
       detailsButton.type = 'button';
       detailsButton.addEventListener('click', () => showMessageDetails(message));
       bubble.append(detailsButton);
-      group.append(bubble);
+      group.append(messageRow);
       previousTimestamp = timestamp;
     });
     if (!messages.length) history.append(createElement('p', 'messages-empty', 'No demo messages in this conversation yet.'));
     await refreshInbox();
+  }
+
+  function appendMessageBodyHighlights(element, text) {
+    const highlights = [];
+    const dateTimePattern = /\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\s+(?:at\s+)?\d{1,2}:\d{2}\s*(?:AM|PM)\b/gi;
+    let match;
+    while ((match = dateTimePattern.exec(text))) {
+      highlights.push({
+        start: match.index,
+        end: match.index + match[0].length,
+        className: 'demo-message-highlight demo-message-date-time'
+      });
+    }
+
+    const numberPattern = /\+?\d(?:[\d ()-]*\d)(?:-[A-Z0-9]{1,6})?/gi;
+    while ((match = numberPattern.exec(text))) {
+      if (match[0].replace(/\D/g, '').length < 6) continue;
+      const precedingCharacter = text[match.index - 1];
+      const followingCharacter = text[match.index + match[0].length];
+      if (/[A-Z0-9]/i.test(precedingCharacter || '') || /[A-Z0-9]/i.test(followingCharacter || '')) continue;
+      if (highlights.some(highlight => match.index < highlight.end && match.index + match[0].length > highlight.start)) continue;
+      highlights.push({
+        start: match.index,
+        end: match.index + match[0].length,
+        className: 'demo-message-highlight demo-message-number'
+      });
+    }
+
+    highlights.sort((left, right) => left.start - right.start);
+    let position = 0;
+    highlights.forEach(highlight => {
+      if (highlight.start < position) return;
+      element.append(document.createTextNode(text.slice(position, highlight.start)));
+      const span = createElement('span', highlight.className, text.slice(highlight.start, highlight.end));
+      element.append(span);
+      position = highlight.end;
+    });
+    element.append(document.createTextNode(text.slice(position)));
+  }
+
+  function createForwardButton(message) {
+    const button = createElement('button', 'message-forward-button');
+    button.type = 'button';
+    button.setAttribute('aria-label', `Forward message from ${message.sender}`);
+
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.classList.add('message-forward-icon');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M4 18v-2a6 6 0 0 1 6-6h5m-3-4 4 4-4 4m4-8 4 4-4 4');
+    icon.append(path);
+    button.append(icon);
+    button.addEventListener('click', () => forwardDemoMessage(message));
+    return button;
+  }
+
+  async function forwardDemoMessage(message) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${message.sender} demo message`, text: message.body });
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        console.error('Unable to share the local demo message.', error);
+        alert('Unable to share this demo message.');
+      }
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(message.body);
+      alert('Demo message copied. Paste it to forward.');
+    } catch (error) {
+      console.error('Unable to copy the local demo message for forwarding.', error);
+      alert('Unable to forward this demo message. Check clipboard permissions and try again.');
+    }
   }
 
   function showMessageDetails(message) {

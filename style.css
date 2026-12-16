@@ -2710,7 +2710,8 @@ h2 {
   white-space: pre-line;
 }
 
-.demo-message-highlight {
+.demo-message-highlight,
+.confirmation-message-link {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;

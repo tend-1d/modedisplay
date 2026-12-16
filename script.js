@@ -216,8 +216,8 @@ function submitTransaction(formId, source) {
 
   $('dateOut').textContent = dateFormat(now);
   const action = type === 'send' || type === 'pochi' ? 'sent to' : 'paid to';
-  last.confirmationMessage = `${last.reference} Confirmed. Ksh${last.amount.toFixed(2)} ${action} ${last.recipient.toUpperCase()} on ${confirmationDateFormat(now)}. New M-PESA balance is Ksh0.00. Transaction cost, ${transactionFeeText(last)}. Amount you can transact within the day is 499,600.00.`;
-  $('confirmationMessage').textContent = last.confirmationMessage;
+  last.confirmationMessage = `${last.reference} Confirmed. Ksh${last.amount.toFixed(2)} ${action} ${last.recipient.toUpperCase()} on ${confirmationDateFormat(now)}. New M-PESA balance is Ksh0.00. Transaction cost, ${transactionFeeText(last)}. Amount you can transact within the day is 499,600.00.See all your balances now http//sa.p/kWQ`;
+  renderConfirmationMessage(last.confirmationMessage);
   $('amountOut').textContent = money(last.amount);
   $('feeOut').textContent = transactionFeeText(last);
   $('referenceOut').textContent = last.reference;
@@ -233,6 +233,23 @@ function submitTransaction(formId, source) {
   $('scheduleBtn').hidden = type !== 'send' && type !== 'till';
   $('preview').classList.toggle('send-preview', type === 'send');
   showScreen('preview');
+}
+
+function renderConfirmationMessage(message) {
+  const element = $('confirmationMessage');
+  const urlPattern = /\bhttps?:?\/\/[^\s]+/gi;
+  let position = 0;
+  let match;
+  element.replaceChildren();
+  while ((match = urlPattern.exec(message))) {
+    element.append(document.createTextNode(message.slice(position, match.index)));
+    const url = document.createElement('span');
+    url.className = 'confirmation-message-link';
+    url.textContent = match[0];
+    element.append(url);
+    position = match.index + match[0].length;
+  }
+  element.append(document.createTextNode(message.slice(position)));
 }
 
 document.querySelectorAll('[data-open]').forEach(button => {

@@ -566,6 +566,15 @@
       });
     }
 
+    const urlPattern = /\bhttps?:?\/\/[^\s]+/gi;
+    while ((match = urlPattern.exec(text))) {
+      highlights.push({
+        start: match.index,
+        end: match.index + match[0].length,
+        className: 'demo-message-highlight demo-message-url'
+      });
+    }
+
     const numberPattern = /\+?\d(?:[\d ()-]*\d)(?:-[A-Z0-9]{1,6})?/gi;
     while ((match = numberPattern.exec(text))) {
       if (match[0].replace(/\D/g, '').length < 6) continue;

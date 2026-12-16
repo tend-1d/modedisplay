@@ -289,12 +289,36 @@
   }
 
   function formatTime(timestamp) {
-    return new Intl.DateTimeFormat('en-KE', {
-      timeZone: 'Africa/Nairobi',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    }).format(new Date(timestamp));
+    const date = new Date(timestamp);
+    const age = Date.now() - date.getTime();
+    const minute = 60_000;
+    const hour = 60 * minute;
+    const day = 24 * hour;
+
+    if (age >= 0 && age < hour) {
+      return `${Math.max(1, Math.floor(age / minute))} min`;
+    }
+
+    const options = { timeZone: 'Africa/Nairobi' };
+    if (age < day) {
+      return new Intl.DateTimeFormat('en-US', {
+        ...options,
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }).format(date);
+    }
+    if (age < 30 * day) {
+      return new Intl.DateTimeFormat('en-US', {
+        ...options,
+        weekday: 'short'
+      }).format(date);
+    }
+    return new Intl.DateTimeFormat('en-US', {
+      ...options,
+      month: 'short',
+      day: 'numeric'
+    }).format(date);
   }
 
   function formatConversationTime(timestamp) {
@@ -381,13 +405,15 @@
       configureSenderAvatar(avatar, sender);
       const details = createElement('span', 'conversation-row-details');
       const heading = createElement('span', 'conversation-row-heading');
-      heading.append(createElement('strong', '', sender), createElement('time', '', formatTime(latest.createdAt)));
+      heading.append(createElement('strong', '', sender));
       details.append(
         heading,
         createElement('span', 'conversation-preview', localDemoBody(latest.body)),
       );
-      button.append(avatar, details);
-      if (unreadCount) button.append(createElement('span', 'conversation-unread', String(unreadCount)));
+      const metadata = createElement('span', 'conversation-row-meta');
+      metadata.append(createElement('time', '', formatTime(latest.createdAt)));
+      if (unreadCount) metadata.append(createElement('span', 'conversation-unread', String(unreadCount)));
+      button.append(avatar, details, metadata);
       button.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.button !== 0) return;
         longPressHandled = false;
@@ -470,6 +496,12 @@
           ''),
         createElement('p', 'demo-message-body', hasDisclaimer ? bodyLines.join('\n') : message.body)
       );
+      if (message.transactionType || /m[\s-]?pesa|safaricom/i.test(message.sender)) {
+        const logo = createElement('img', 'demo-message-image');
+        logo.src = 'assets/safaricom-mpesa-logo.jpeg';
+        logo.alt = 'Safaricom M-PESA logo';
+        bubble.append(logo);
+      }
       const detailsButton = createElement('button', 'message-details-button', '');
       detailsButton.type = 'button';
       detailsButton.addEventListener('click', () => showMessageDetails(message));

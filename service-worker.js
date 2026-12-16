@@ -1,10 +1,10 @@
-const CACHE_NAME = 'transaction-demo-offline-v28';
+const CACHE_NAME = 'transaction-demo-offline-v30';
 const APP_SHELL = [
   './',
   './index.html',
-  './style.css?v=31',
+  './style.css?v=33',
   './script.js?v=20',
-  './messages.js?v=25',
+  './messages.js?v=26',
   './native-plugins.js?v=20',
   './manifest.webmanifest',
   './assets/app-180.png',
@@ -32,6 +32,7 @@ const APP_SHELL = [
   './assets/payment-shiriki.png',
   './assets/profile-an.png',
   './assets/qr-scan.png',
+  './assets/safaricom-mpesa-logo.jpeg',
   './assets/quick-airtime.png',
   './assets/quick-bundles.png',
   './assets/quick-frequents-chevron.png',

@@ -1,10 +1,10 @@
-const CACHE_NAME = 'transaction-demo-offline-v31';
+const CACHE_NAME = 'transaction-demo-offline-v33';
 const APP_SHELL = [
   './',
   './index.html',
-  './style.css?v=34',
+  './style.css?v=35',
   './script.js?v=20',
-  './messages.js?v=26',
+  './messages.js?v=27',
   './native-plugins.js?v=20',
   './manifest.webmanifest',
   './assets/app-180.png',

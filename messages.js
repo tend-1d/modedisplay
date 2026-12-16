@@ -5,6 +5,7 @@
   const settingsKey = 'transaction-demo-message-settings';
   const sampleMessagesKey = 'transaction-demo-samples-seeded';
   const previousSampleMessagesKey = 'transaction-demo-samples-seeded-v1';
+  const referenceSamplesSeededKey = 'transaction-demo-reference-samples-seeded-v1';
   const sampleMessagePrefix = 'LOCAL DEMO — NOT A REAL PAYMENT OR SMS\n';
   const notificationChannelId = 'local-demo-messages';
   const messageGroupingWindowMs = 5 * 60 * 1000;
@@ -36,8 +37,31 @@
     { id: 'study-circle-2', sender: 'SAFARICOM', minutesAgo: 622, unread: false, body: 'Jambo, continue transacting on M-PESA to grow your FULIZA limit and improve access to credit.' },
     { id: 'weekend-plans-1', sender: '20836', minutesAgo: 318, unread: true, body: 'Ee Mungu, linda watoto wetu na uwaongoze kwenye njia njema...Oh God, protect our children and guide them on the right path...' },
     { id: 'weekend-plans-2', sender: '20836', minutesAgo: 790, unread: true, body: 'Ee Mungu, linda watoto wetu na uwaongoze kwenye njia njema...Oh God, protect our children and guide them on the right path' },
-    { id: 'shortcode-24101-1', sender: '24101', minutesAgo: 840, unread: true, body: 'Fictional short-code sample for the local demo. No real alert or service message was sent.' },
-    { id: 'shortcode-24101-2', sender: '24101', minutesAgo: 855, unread: false, body: 'Delights are hours away! Which plant tissue carries most water from the roots to the leaves?' }
+    { id: 'shortcode-24101-1', sender: '24101', minutesAgo: 840, unread: true, body: 'No alert or service message was sent.lorem ipsum dolor sit amet...' },
+    { id: 'shortcode-24101-2', sender: '24101', minutesAgo: 855, unread: false, body: 'Delights are hours away! Which plant tissue carries most water from the roots to the leaves?' },
+    ...Array.from({ length: 11 }, (_, index) => ({
+      id: `reference-knest-${index + 1}`,
+      sender: 'KNEST',
+      minutesAgo: 1600 + index * 6,
+      unread: true,
+      body: index === 0
+        ? 'KNEST is a savings scheme designed to help Kenyans grow short-term savings.'
+        : 'KNEST savings progress update for this local server.'
+    })),
+    {
+      id: 'reference-brian-net',
+      sender: 'BRIAN NET',
+      minutesAgo: 3000,
+      unread: true,
+      body: 'MINUTES OFFERS 45MINS 3HRS @22 ...'
+    },
+    {
+      id: 'reference-absa-bank',
+      sender: 'AbsaBank',
+      minutesAgo: 7200,
+      unread: true,
+      body: 'Dear ARNOLD C NDUKUYU, You have a new message in this local server.'
+    }
   ];
   const disallowedSenderNames = /\b(o)\b/i;
   let settings = { ...defaultSettings };
@@ -118,6 +142,7 @@
   async function seedSampleMessages() {
     const samplesSeeded = localStorage.getItem(sampleMessagesKey) === 'true';
     const previousSamplesSeeded = localStorage.getItem(previousSampleMessagesKey) === 'true';
+    const referenceSamplesSeeded = localStorage.getItem(referenceSamplesSeededKey) === 'true';
     const existingMessages = new Map((await getAllMessages()).map(message => [message.id, message]));
     const now = Date.now();
     for (const sample of sampleMessages) {
@@ -147,7 +172,10 @@
           changed = true;
         }
         if (changed) await updateMessage(message);
-      } else if (!samplesSeeded && (!previousSamplesSeeded || sample.id.startsWith('shortcode-24101-'))) {
+      } else if (
+        (!samplesSeeded && (!previousSamplesSeeded || sample.id.startsWith('shortcode-24101-')))
+        || (!referenceSamplesSeeded && sample.id.startsWith('reference-'))
+      ) {
         await addMessage({
           id,
           transactionId: `SAMPLE-${sample.id.toLocaleUpperCase()}`,
@@ -169,6 +197,7 @@
     }
 
     if (!samplesSeeded) localStorage.setItem(sampleMessagesKey, 'true');
+    if (!referenceSamplesSeeded) localStorage.setItem(referenceSamplesSeededKey, 'true');
   }
 
   async function updateMessage(message) {
@@ -358,7 +387,11 @@
   }
 
   function senderColor(sender) {
-    if (sender.trim().toLocaleUpperCase().startsWith('M')) return '#f5c400';
+    const normalizedSender = sender.trim().toLocaleUpperCase();
+    if (normalizedSender === 'KNEST') return '#f5c400';
+    if (normalizedSender === 'BRIAN NET') return '#9580e8';
+    if (normalizedSender === 'ABSABANK') return '#dc4ca8';
+    if (normalizedSender.startsWith('M')) return '#f5c400';
     const colors = ['#ee625f', '#f28a20', '#13b9d1', '#dc4ca8', '#38ad78', '#9580e8'];
     const hash = Array.from(sender.toLocaleUpperCase())
       .reduce((value, character) => (Math.imul(value, 31) + character.charCodeAt(0)) | 0, 0);
